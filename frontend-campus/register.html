@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Campus ESAMP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="index.html" class="navbar-brand">
+            <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
+            <span class="brand-text">Campus<span>ESAMP</span></span>
+        </a>
+        <div class="nav-links">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="events.html" class="nav-link">Events</a>
+        </div>
+        <div class="nav-right">
+            <a href="login.html" class="btn btn-outline">Login</a>
+        </div>
+    </nav>
+
+    <!-- Registration Form -->
+    <div style="min-height:calc(100vh - 70px);display:flex;align-items:center;justify-content:center;padding:2rem;background:radial-gradient(ellipse at center, rgba(108,99,255,0.08) 0%, transparent 70%);">
+        <div style="width:100%;max-width:500px;">
+            <div style="text-align:center;margin-bottom:2rem;">
+                <div style="width:64px;height:64px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:20px;display:inline-flex;align-items:center;justify-content:center;font-size:1.8rem;margin-bottom:1rem;">📝</div>
+                <h1 style="font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;">Join Our Community</h1>
+                <p style="color:var(--muted);margin-top:6px;">Create your account to start participating in events</p>
+            </div>
+
+            <div class="card" style="padding:2rem;">
+                <div id="alert-container"></div>
+
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="full_name" placeholder="John Doe" required minlength="2" maxlength="100">
+                        <small style="color:var(--muted);font-size:0.8rem;">Enter your complete name as it appears on your ID</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" name="email" placeholder="your@email.com" required>
+                        <small style="color:var(--muted);font-size:0.8rem;">Use your college email for verification</small>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Password</label>
+                            <div style="position:relative;">
+                                <input type="password" name="password" id="password" placeholder="••••••••" required minlength="8">
+                                <button type="button" onclick="togglePassword('password')" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;">
+                                    <i class="fas fa-eye" id="password-icon"></i>
+                                </button>
+                            </div>
+                            <div id="password-strength" style="margin-top:4px;">
+                                <div style="display:flex;gap:2px;margin-bottom:4px;">
+                                    <div class="strength-bar" data-strength="1"></div>
+                                    <div class="strength-bar" data-strength="2"></div>
+                                    <div class="strength-bar" data-strength="3"></div>
+                                    <div class="strength-bar" data-strength="4"></div>
+                                </div>
+                                <small id="strength-text" style="color:var(--muted);font-size:0.75rem;">Password strength: Weak</small>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm Password</label>
+                            <div style="position:relative;">
+                                <input type="password" name="confirm_password" id="confirm_password" placeholder="••••••••" required minlength="8">
+                                <button type="button" onclick="togglePassword('confirm_password')" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;">
+                                    <i class="fas fa-eye" id="confirm-icon"></i>
+                                </button>
+                            </div>
+                            <small id="confirm-help" style="color:var(--muted);font-size:0.8rem;">Re-enter your password</small>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Role</label>
+                            <select name="role" id="role-select" required>
+                                <option value="">Select your role</option>
+                                <option value="participant">Participant</option>
+                                <option value="organizer">Event Organizer</option>
+                            </select>
+                            <small style="color:var(--muted);font-size:0.8rem;" id="role-help">Choose how you'll use the system</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Department</label>
+                            <select name="department" required>
+                                <option value="">Select Department</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Information Technology">Information Technology</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Mechanical">Mechanical</option>
+                                <option value="Civil">Civil</option>
+                                <option value="Electrical">Electrical</option>
+                                <option value="Business Administration">Business Administration</option>
+                                <option value="Commerce">Commerce</option>
+                                <option value="Arts">Arts</option>
+                                <option value="Science">Science</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <small style="color:var(--muted);font-size:0.8rem;">Your academic department</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phone Number (Optional)</label>
+                        <input type="tel" name="phone" placeholder="+91 9876543210" pattern="[0-9+\-\s\(\)]*" maxlength="15">
+                        <small style="color:var(--muted);font-size:0.8rem;">For event notifications and updates</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display:flex;align-items:center;gap:8px;">
+                            <input type="checkbox" name="terms" required style="width:auto;margin:0;">
+                            I agree to the <a href="#" style="color:var(--primary);text-decoration:underline;">Terms of Service</a> and <a href="#" style="color:var(--primary);text-decoration:underline;">Privacy Policy</a>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;justify-content:center;font-size:1rem;margin-top:0.5rem;" id="submit-btn">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                </form>
+
+                <p style="text-align:center;margin-top:1.5rem;color:var(--muted);font-size:0.9rem;">
+                    Already have an account? <a href="login.html" style="color:var(--primary);font-weight:600;">Sign In</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/database.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/crud.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if already logged in
+            if (auth.isLoggedIn()) {
+                window.location.href = auth.getDashboardUrl();
+                return;
+            }
+
+            // Setup form enhancements
+            setupPasswordStrength();
+            setupRoleHelp();
+            setupFormValidation();
+
+            // Handle form submission
+            document.getElementById('registerForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const submitBtn = document.getElementById('submit-btn');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+                submitBtn.disabled = true;
+
+                try {
+                    const formData = new FormData(this);
+                    const password = formData.get('password');
+                    const confirmPassword = formData.get('confirm_password');
+
+                    // Validate passwords match
+                    if (password !== confirmPassword) {
+                        throw new Error('Passwords do not match');
+                    }
+
+                    // Validate password strength
+                    if (!isPasswordStrong(password)) {
+                        throw new Error('Password must be at least 8 characters with uppercase, lowercase, and number');
+                    }
+
+                    const userData = {
+                        full_name: formData.get('full_name').trim(),
+                        email: formData.get('email').trim().toLowerCase(),
+                        password: password,
+                        role: formData.get('role'),
+                        department: formData.get('department'),
+                        phone: formData.get('phone').trim() || ''
+                    };
+
+                    const userId = await auth.register(userData);
+                    showAlert('Registration successful! Welcome to Campus ESAMP.', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'login.html?msg=Registration+successful!+Please+login.';
+                    }, 2000);
+                } catch (error) {
+                    showAlert(error.message, 'danger');
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
+            });
+        });
+
+        function setupPasswordStrength() {
+            const passwordInput = document.getElementById('password');
+            const strengthBars = document.querySelectorAll('.strength-bar');
+            const strengthText = document.getElementById('strength-text');
+
+            passwordInput.addEventListener('input', function() {
+                const password = this.value;
+                const strength = calculatePasswordStrength(password);
+
+                strengthBars.forEach((bar, index) => {
+                    if (index < strength.level) {
+                        bar.style.backgroundColor = strength.color;
+                    } else {
+                        bar.style.backgroundColor = '#e0e0e0';
+                    }
+                });
+
+                strengthText.textContent = `Password strength: ${strength.text}`;
+                strengthText.style.color = strength.color;
+            });
+        }
+
+        function calculatePasswordStrength(password) {
+            let score = 0;
+            if (password.length >= 8) score++;
+            if (/[a-z]/.test(password)) score++;
+            if (/[A-Z]/.test(password)) score++;
+            if (/[0-9]/.test(password)) score++;
+            if (/[^A-Za-z0-9]/.test(password)) score++;
+
+            if (score <= 2) return { level: 1, color: '#ff4757', text: 'Weak' };
+            if (score <= 3) return { level: 2, color: '#ffa726', text: 'Fair' };
+            if (score <= 4) return { level: 3, color: '#4caf50', text: 'Good' };
+            return { level: 4, color: '#2e7d32', text: 'Strong' };
+        }
+
+        function isPasswordStrong(password) {
+            return password.length >= 8 &&
+                   /[a-z]/.test(password) &&
+                   /[A-Z]/.test(password) &&
+                   /[0-9]/.test(password);
+        }
+
+        function setupRoleHelp() {
+            const roleSelect = document.getElementById('role-select');
+            const roleHelp = document.getElementById('role-help');
+
+            roleSelect.addEventListener('change', function() {
+                const role = this.value;
+                if (role === 'participant') {
+                    roleHelp.textContent = 'Browse and register for events, track your participation';
+                } else if (role === 'organizer') {
+                    roleHelp.textContent = 'Create and manage events, coordinate volunteers';
+                } else {
+                    roleHelp.textContent = 'Choose how you\'ll use the system';
+                }
+            });
+        }
+
+        function setupFormValidation() {
+            const confirmPassword = document.getElementById('confirm_password');
+            const confirmHelp = document.getElementById('confirm-help');
+            const password = document.getElementById('password');
+
+            confirmPassword.addEventListener('input', function() {
+                if (this.value === password.value && this.value.length > 0) {
+                    confirmHelp.textContent = '✓ Passwords match';
+                    confirmHelp.style.color = '#4caf50';
+                } else if (this.value.length > 0) {
+                    confirmHelp.textContent = '✗ Passwords do not match';
+                    confirmHelp.style.color = '#ff4757';
+                } else {
+                    confirmHelp.textContent = 'Re-enter your password';
+                    confirmHelp.style.color = 'var(--muted)';
+                }
+            });
+
+            password.addEventListener('input', function() {
+                if (confirmPassword.value.length > 0) {
+                    confirmPassword.dispatchEvent(new Event('input'));
+                }
+            });
+        }
+
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(inputId === 'password' ? 'password-icon' : 'confirm-icon');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        function showAlert(message, type) {
+            const container = document.getElementById('alert-container');
+            container.innerHTML = `
+                <div class="alert alert-${type}">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                    ${message}
+                </div>
+            `;
+            container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+
+    <style>
+        .strength-bar {
+            height: 4px;
+            flex: 1;
+            background-color: #e0e0e0;
+            border-radius: 2px;
+            transition: background-color 0.3s ease;
+        }
+    </style>
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Participant Dashboard | Campus ESAMP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <a href="../index.html" class="navbar-brand">
+            <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
+            <span class="brand-text">Campus<span>ESAMP</span></span>
+        </a>
+
+        <div class="nav-links">
+            <a href="../index.html" class="nav-link">Home</a>
+            <a href="../events.html" class="nav-link">Browse Events</a>
+            <a href="dashboard.html" class="nav-link active">My Dashboard</a>
+        </div>
+
+        <div class="nav-right" id="nav-right">
+            <!-- Will be populated by JavaScript -->
+        </div>
+    </nav>
+
+    <!-- Dashboard Layout -->
+    <div class="layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-label">Participant Panel</div>
+                <a href="dashboard.html" class="sidebar-link active">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="my-events.html" class="sidebar-link">
+                    <i class="fas fa-calendar-check"></i> My Events
+                </a>
+                <a href="certificates.html" class="sidebar-link">
+                    <i class="fas fa-certificate"></i> Certificates
+                </a>
+                <a href="feedback.html" class="sidebar-link">
+                    <i class="fas fa-star"></i> Feedback
+                </a>
+                <a href="profile.html" class="sidebar-link">
+                    <i class="fas fa-user"></i> Profile
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-label">Quick Actions</div>
+                <a href="../events.html" class="sidebar-link">
+                    <i class="fas fa-search"></i> Browse Events
+                </a>
+                <a href="#" onclick="showVolunteerModal()" class="sidebar-link">
+                    <i class="fas fa-hands-helping"></i> Volunteer
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="page-header">
+                <h1>My Dashboard</h1>
+                <p>Welcome back! Here's your event activity overview.</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid" id="stats-grid">
+                <!-- Stats will be loaded here -->
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Quick Actions</h3>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">
+                    <a href="../events.html" class="btn btn-primary" style="padding:1rem;text-align:center;display:flex;flex-direction:column;gap:0.5rem;">
+                        <i class="fas fa-search" style="font-size:1.5rem;"></i>
+                        Browse Events
+                    </a>
+                    <a href="my-events.html" class="btn btn-outline" style="padding:1rem;text-align:center;display:flex;flex-direction:column;gap:0.5rem;">
+                        <i class="fas fa-calendar-check" style="font-size:1.5rem;"></i>
+                        My Registrations
+                    </a>
+                    <a href="certificates.html" class="btn btn-success" style="padding:1rem;text-align:center;display:flex;flex-direction:column;gap:0.5rem;">
+                        <i class="fas fa-certificate" style="font-size:1.5rem;"></i>
+                        Certificates
+                    </a>
+                    <button onclick="showVolunteerModal()" class="btn btn-warning" style="padding:1rem;text-align:center;display:flex;flex-direction:column;gap:0.5rem;">
+                        <i class="fas fa-hands-helping" style="font-size:1.5rem;"></i>
+                        Volunteer
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Recent Activity</h3>
+                </div>
+                <div id="recent-activity">
+                    <!-- Activity will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Upcoming Events -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">My Upcoming Events</h3>
+                    <a href="../events.html" class="btn btn-sm btn-outline">Browse More</a>
+                </div>
+                <div class="events-grid" id="upcoming-events">
+                    <!-- Upcoming events will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Recommended Events -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Recommended For You</h3>
+                </div>
+                <div class="events-grid" id="recommended-events">
+                    <!-- Recommended events will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Volunteer Modal -->
+    <div class="modal" id="volunteerModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title">Volunteer for Events</h3>
+                <button class="modal-close" onclick="closeVolunteerModal()">&times;</button>
+            </div>
+            <div id="volunteer-content">
+                <!-- Volunteer form will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/database.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/crud.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication
+            if (!auth.requireLogin()) return;
+            if (!auth.requireRole('participant')) return;
+
+            updateNavigation();
+            loadDashboardStats();
+            loadRecentActivity();
+            loadUpcomingEvents();
+            loadRecommendedEvents();
+        });
+
+        function updateNavigation() {
+            const user = auth.getCurrentUser();
+            document.getElementById('nav-right').innerHTML = `
+                <div style="position:relative;">
+                    <button class="notif-btn" onclick="toggleNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notif-badge" id="notif-count" style="display:none;"></span>
+                    </button>
+                    <div class="notif-dropdown" id="notifDropdown">
+                        <div class="notif-header">Notifications</div>
+                        <div id="notifications-list">
+                            <div class="notif-item" style="color:var(--muted)">Loading...</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="avatar">${user.full_name.charAt(0).toUpperCase()}</div>
+                    <div>
+                        <div style="font-size:0.85rem;font-weight:600;">${user.full_name}</div>
+                        <div style="font-size:0.75rem;color:var(--accent);text-transform:capitalize;">${user.role}</div>
+                    </div>
+                </div>
+                <button onclick="logout()" class="btn btn-outline btn-sm"><i class="fas fa-sign-out-alt"></i></button>
+            `;
+            loadNotifications();
+        }
+
+        function loadDashboardStats() {
+            const user = auth.getCurrentUser();
+            const stats = crud.getDashboardStats(user.role, user.id);
+
+            // Get additional stats
+            const userRegistrations = crud.getUserRegistrations(user.id);
+            const totalSpent = userRegistrations
+                .filter(r => r.payment_status === 'paid')
+                .reduce((sum, r) => sum + (r.payment_amount || 0), 0);
+            const certificates = crud.getAll('results')
+                .filter(r => r.participant_id === user.id && r.certificate_generated);
+
+            const statsGrid = document.getElementById('stats-grid');
+            statsGrid.innerHTML = `
+                <div class="stat-card blue">
+                    <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                    <div class="stat-number">${stats.my_registrations || 0}</div>
+                    <div class="stat-label">My Registrations</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon"><i class="fas fa-calendar-alt"></i></div>
+                    <div class="stat-number">${stats.upcoming_events || 0}</div>
+                    <div class="stat-label">Upcoming Events</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-icon"><i class="fas fa-certificate"></i></div>
+                    <div class="stat-number">${certificates.length}</div>
+                    <div class="stat-label">Certificates Earned</div>
+                </div>
+                <div class="stat-card pink">
+                    <div class="stat-icon"><i class="fas fa-rupee-sign"></i></div>
+                    <div class="stat-number">₹${totalSpent}</div>
+                    <div class="stat-label">Total Spent</div>
+                </div>
+            `;
+        }
+
+        function loadRecentActivity() {
+            const user = auth.getCurrentUser();
+            const notifications = crud.getUserNotifications(user.id).slice(0, 5);
+            const registrations = crud.getUserRegistrations(user.id).slice(0, 3);
+            const feedback = crud.getAll('feedback').filter(f => f.participant_id === user.id).slice(0, 2);
+
+            const activityContainer = document.getElementById('recent-activity');
+
+            let activityHTML = '';
+
+            // Recent notifications
+            notifications.forEach(notification => {
+                const iconClass = notification.type === 'success' ? 'check-circle' :
+                                notification.type === 'warning' ? 'exclamation-triangle' :
+                                notification.type === 'error' ? 'times-circle' : 'info-circle';
+                activityHTML += `
+                    <div style="padding:12px 0;border-bottom:1px solid var(--border);">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <div style="width:8px;height:8px;border-radius:50%;background:var(--${notification.type === 'success' ? 'success' : notification.type === 'warning' ? 'warning' : 'info'});flex-shrink:0;"></div>
+                            <div style="flex:1;">
+                                <div style="font-weight:600;font-size:0.9rem;">${notification.title}</div>
+                                <div style="color:var(--muted);font-size:0.8rem;">${notification.message}</div>
+                                <div style="color:var(--muted);font-size:0.7rem;margin-top:2px;">${timeAgo(notification.created_at)}</div>
+                            </div>
+                            <i class="fas fa-${iconClass}" style="color:var(--muted);"></i>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Recent registrations
+            registrations.forEach(registration => {
+                const event = crud.getEventById(registration.event_id);
+                if (event) {
+                    activityHTML += `
+                        <div style="padding:12px 0;border-bottom:1px solid var(--border);">
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <div style="width:8px;height:8px;border-radius:50%;background:var(--primary);flex-shrink:0;"></div>
+                                <div style="flex:1;">
+                                    <div style="font-weight:600;font-size:0.9rem;">Registered for ${event.title}</div>
+                                    <div style="color:var(--muted);font-size:0.8rem;">Registration #${registration.reg_number} • ${registration.status}</div>
+                                    <div style="color:var(--muted);font-size:0.7rem;margin-top:2px;">${timeAgo(registration.registered_at)}</div>
+                                </div>
+                                <i class="fas fa-calendar-check" style="color:var(--muted);"></i>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            // Recent feedback
+            feedback.forEach(fb => {
+                const event = crud.getEventById(fb.event_id);
+                if (event) {
+                    activityHTML += `
+                        <div style="padding:12px 0;border-bottom:1px solid var(--border);">
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <div style="width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;"></div>
+                                <div style="flex:1;">
+                                    <div style="font-weight:600;font-size:0.9rem;">Feedback given for ${event.title}</div>
+                                    <div style="color:var(--muted);font-size:0.8rem;">Rating: ${'★'.repeat(fb.rating)}${'☆'.repeat(5-fb.rating)}</div>
+                                    <div style="color:var(--muted);font-size:0.7rem;margin-top:2px;">${timeAgo(fb.created_at)}</div>
+                                </div>
+                                <i class="fas fa-star" style="color:var(--warning);"></i>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            if (!activityHTML) {
+                activityHTML = '<p style="color:var(--muted);text-align:center;padding:2rem;">No recent activity</p>';
+            }
+
+            activityContainer.innerHTML = activityHTML;
+        }
+
+        function loadUpcomingEvents() {
+            const user = auth.getCurrentUser();
+            const userRegistrations = crud.getUserRegistrations(user.id);
+            const registeredEventIds = userRegistrations.map(r => r.event_id);
+
+            // Get upcoming events that user is registered for
+            const upcomingEvents = crud.getEvents({ status: 'active' })
+                .filter(event => registeredEventIds.includes(event.id) && new Date(event.event_date) >= new Date())
+                .sort((a, b) => new Date(a.event_date) - new Date(b.event_date))
+                .slice(0, 3);
+
+            const container = document.getElementById('upcoming-events');
+
+            if (upcomingEvents.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:var(--muted);grid-column:1/-1;">No upcoming registered events</p>';
+                return;
+            }
+
+            container.innerHTML = upcomingEvents.map(event => {
+                const category = crud.getCategoryById(event.category_id);
+                const registration = userRegistrations.find(r => r.event_id === event.id);
+                return `
+                    <div class="event-card" onclick="window.location.href='../event-detail.html?id=${event.id}'">
+                        <div class="event-img" style="background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-size:3rem;color:white;">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="event-body">
+                            <div class="event-category" style="color:${category ? category.color : '#6c63ff'}">${category ? category.name : 'Event'}</div>
+                            <div class="event-title">${event.title}</div>
+                            <div class="event-meta">
+                                <span><i class="fas fa-map-marker-alt"></i> ${event.venue}</span>
+                                <span><i class="fas fa-calendar"></i> ${formatDate(event.event_date)}</span>
+                                <span><i class="fas fa-clock"></i> ${event.event_time || 'TBD'}</span>
+                            </div>
+                            <div style="margin-top:8px;">
+                                <span class="badge badge-${registration.status === 'approved' ? 'success' : registration.status === 'pending' ? 'warning' : 'info'}">${registration.status}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadRecommendedEvents() {
+            const user = auth.getCurrentUser();
+            const userRegistrations = crud.getUserRegistrations(user.id);
+            const registeredEventIds = userRegistrations.map(r => r.event_id);
+
+            // Get events user hasn't registered for yet
+            const recommendedEvents = crud.getEvents({ status: 'active' })
+                .filter(event => !registeredEventIds.includes(event.id) && new Date(event.registration_deadline) >= new Date())
+                .sort((a, b) => new Date(a.event_date) - new Date(b.event_date))
+                .slice(0, 3);
+
+            const container = document.getElementById('recommended-events');
+
+            if (recommendedEvents.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:var(--muted);grid-column:1/-1;">No recommended events available</p>';
+                return;
+            }
+
+            container.innerHTML = recommendedEvents.map(event => {
+                const category = crud.getCategoryById(event.category_id);
+                return `
+                    <div class="event-card" onclick="window.location.href='../event-detail.html?id=${event.id}'">
+                        <div class="event-img" style="background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-size:3rem;color:white;">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="event-body">
+                            <div class="event-category" style="color:${category ? category.color : '#6c63ff'}">${category ? category.name : 'Event'}</div>
+                            <div class="event-title">${event.title}</div>
+                            <div class="event-meta">
+                                <span><i class="fas fa-map-marker-alt"></i> ${event.venue}</span>
+                                <span><i class="fas fa-calendar"></i> ${formatDate(event.event_date)}</span>
+                                <span><i class="fas fa-users"></i> ${event.max_participants} spots</span>
+                            </div>
+                            <div style="margin-top:8px;">
+                                ${event.fees > 0 ? `<span class="badge badge-warning">₹${event.fees}</span>` : '<span class="badge badge-success">Free</span>'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showVolunteerModal() {
+            const modal = document.getElementById('volunteerModal');
+            const content = document.getElementById('volunteer-content');
+
+            // Get available events for volunteering
+            const availableEvents = crud.getEvents({ status: 'active' })
+                .filter(event => new Date(event.event_date) >= new Date())
+                .slice(0, 10);
+
+            if (availableEvents.length === 0) {
+                content.innerHTML = '<p style="text-align:center;color:var(--muted);padding:2rem;">No events available for volunteering</p>';
+            } else {
+                content.innerHTML = `
+                    <p style="color:var(--muted);margin-bottom:1rem;">Select an event you'd like to volunteer for:</p>
+                    <div style="display:grid;gap:0.5rem;max-height:300px;overflow-y:auto;">
+                        ${availableEvents.map(event => `
+                            <div style="display:flex;align-items:center;gap:1rem;padding:1rem;border:1px solid var(--border);border-radius:8px;">
+                                <div style="flex:1;">
+                                    <div style="font-weight:600;">${event.title}</div>
+                                    <div style="color:var(--muted);font-size:0.8rem;">${formatDate(event.event_date)} • ${event.venue}</div>
+                                </div>
+                                <button onclick="applyAsVolunteer(${event.id})" class="btn btn-sm btn-primary">Apply</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            modal.classList.add('show');
+        }
+
+        function closeVolunteerModal() {
+            document.getElementById('volunteerModal').classList.remove('show');
+        }
+
+        function applyAsVolunteer(eventId) {
+            const user = auth.getCurrentUser();
+            try {
+                crud.applyAsVolunteer(eventId, user.id, { task: 'General Volunteer' });
+                alert('Volunteer application submitted successfully!');
+                closeVolunteerModal();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function timeAgo(datetime) {
+            const time = Math.floor((new Date() - new Date(datetime)) / 1000);
+            if (time < 60) return 'Just now';
+            if (time < 3600) return Math.floor(time/60) + ' min ago';
+            if (time < 86400) return Math.floor(time/3600) + ' hrs ago';
+            return Math.floor(time/86400) + ' days ago';
+        }
+
+        function toggleNotifications() {
+            document.getElementById('notifDropdown').classList.toggle('show');
+        }
+
+        function loadNotifications() {
+            const notifications = auth.getUnreadNotifications();
+            const count = auth.countUnreadNotifications();
+
+            if (count > 0) {
+                document.getElementById('notif-count').textContent = count;
+                document.getElementById('notif-count').style.display = 'flex';
+            }
+
+            const list = document.getElementById('notifications-list');
+            if (notifications.length === 0) {
+                list.innerHTML = '<div class="notif-item" style="color:var(--muted)">No new notifications</div>';
+            } else {
+                list.innerHTML = notifications.map(n => `
+                    <div class="notif-item">
+                        <strong>${n.title}</strong>
+                        <p>${n.message}</p>
+                        <p style="margin-top:4px;">${timeAgo(n.created_at)}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function logout() {
+            auth.logout();
+            window.location.href = '../index.html';
+        }
+
+        // Close notifications when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.notif-btn') && !e.target.closest('#notifDropdown')) {
+                document.getElementById('notifDropdown')?.classList.remove('show');
+            }
+        });
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(e) {
+            if (e.target.id === 'volunteerModal') {
+                closeVolunteerModal();
+            }
+        });
+    </script>
+</body>
+</html>

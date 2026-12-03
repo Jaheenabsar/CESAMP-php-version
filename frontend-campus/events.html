@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events | Campus ESAMP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <a href="index.html" class="navbar-brand">
+            <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
+            <span class="brand-text">Campus<span>ESAMP</span></span>
+        </a>
+
+        <div class="nav-links" id="nav-links">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="events.html" class="nav-link active">Events</a>
+        </div>
+
+        <div class="nav-right" id="nav-right">
+            <a href="login.html" class="btn btn-outline">Login</a>
+            <a href="register.html" class="btn btn-primary">Register</a>
+        </div>
+    </nav>
+
+    <!-- Events Page -->
+    <div class="layout" id="main-layout">
+        <!-- Sidebar for logged-in users -->
+        <div id="sidebar" style="display:none;">
+            <div class="sidebar-section">
+                <div class="sidebar-label">Quick Actions</div>
+                <a href="#" onclick="showRegistrationModal()" class="sidebar-link">
+                    <i class="fas fa-plus-circle"></i> Register for Event
+                </a>
+                <a href="#" onclick="showMyEvents()" class="sidebar-link">
+                    <i class="fas fa-calendar-check"></i> My Registrations
+                </a>
+                <a href="#" onclick="showFavorites()" class="sidebar-link">
+                    <i class="fas fa-heart"></i> Favorites
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-label">Filters</div>
+                <div style="padding:0 0.75rem;">
+                    <div style="margin-bottom:0.5rem;">
+                        <label style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Quick Filters</label>
+                    </div>
+                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                        <button onclick="quickFilter('free')" class="btn btn-sm btn-success">Free Events</button>
+                        <button onclick="quickFilter('paid')" class="btn btn-sm btn-warning">Paid Events</button>
+                        <button onclick="quickFilter('today')" class="btn btn-sm btn-info">Today</button>
+                        <button onclick="quickFilter('week')" class="btn btn-sm btn-primary">This Week</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="page-header">
+                <h1>Events</h1>
+                <p>Discover and register for amazing college events</p>
+            </div>
+
+            <!-- Filters -->
+            <div class="card" style="margin-bottom:2rem;">
+                <div class="card-header">
+                    <h3 class="card-title">Filter Events</h3>
+                </div>
+                <div class="form-grid" style="margin-top:1rem;">
+                    <div class="form-group">
+                        <label>Search</label>
+                        <input type="text" id="search-input" placeholder="Search events...">
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="category-filter">
+                            <option value="">All Categories</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="status-filter">
+                            <option value="active">Active</option>
+                            <option value="pending">Pending</option>
+                            <option value="completed">Completed</option>
+                            <option value="">All Status</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Sort By</label>
+                        <select id="sort-filter">
+                            <option value="date">Date</option>
+                            <option value="title">Title</option>
+                            <option value="category">Category</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Events Grid -->
+            <div class="events-grid" id="events-container">
+                <!-- Events will be loaded here -->
+            </div>
+
+            <!-- Load More Button -->
+            <div style="text-align:center;margin-top:3rem;" id="load-more-container">
+                <button id="load-more-btn" class="btn btn-outline" style="display:none;">
+                    <i class="fas fa-plus"></i> Load More Events
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Registration Modal -->
+    <div class="modal" id="registrationModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title">Register for Event</h3>
+                <button class="modal-close" onclick="closeRegistrationModal()">&times;</button>
+            </div>
+            <div id="registration-content">
+                <!-- Registration form will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/database.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/crud.js"></script>
+    <script>
+        let allEvents = [];
+        let filteredEvents = [];
+        let displayedEvents = [];
+        let currentPage = 0;
+        const eventsPerPage = 12;
+        let currentUser = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateNavigation();
+            loadCategories();
+            loadEvents();
+            setupFilters();
+        });
+
+        function updateNavigation() {
+            currentUser = auth.getCurrentUser();
+
+            if (auth.isLoggedIn()) {
+                document.getElementById('nav-links').innerHTML = `
+                    <a href="index.html" class="nav-link">Home</a>
+                    <a href="events.html" class="nav-link active">Browse Events</a>
+                    <a href="${auth.getDashboardUrl()}" class="nav-link">My Dashboard</a>
+                `;
+                document.getElementById('nav-right').innerHTML = `
+                    <div style="position:relative;">
+                        <button class="notif-btn" onclick="toggleNotifications()">
+                            <i class="fas fa-bell"></i>
+                            <span class="notif-badge" id="notif-count" style="display:none;"></span>
+                        </button>
+                        <div class="notif-dropdown" id="notifDropdown">
+                            <div class="notif-header">Notifications</div>
+                            <div id="notifications-list">
+                                <div class="notif-item" style="color:var(--muted)">Loading...</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div class="avatar">${currentUser.full_name.charAt(0).toUpperCase()}</div>
+                        <div>
+                            <div style="font-size:0.85rem;font-weight:600;">${currentUser.full_name}</div>
+                            <div style="font-size:0.75rem;color:var(--accent);text-transform:capitalize;">${currentUser.role}</div>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="btn btn-outline btn-sm"><i class="fas fa-sign-out-alt"></i></button>
+                `;
+
+                // Show sidebar for logged-in users
+                document.getElementById('sidebar').style.display = 'block';
+                document.getElementById('main-layout').classList.add('layout');
+
+                loadNotifications();
+            }
+        }
+
+        function loadCategories() {
+            const categories = crud.getCategories();
+            const select = document.getElementById('category-filter');
+            categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category.id;
+                option.textContent = category.name;
+                select.appendChild(option);
+            });
+        }
+
+        function loadEvents() {
+            allEvents = crud.getEvents();
+            applyFilters();
+        }
+
+        function setupFilters() {
+            const searchInput = document.getElementById('search-input');
+            const categoryFilter = document.getElementById('category-filter');
+            const statusFilter = document.getElementById('status-filter');
+            const sortFilter = document.getElementById('sort-filter');
+
+            [searchInput, categoryFilter, statusFilter, sortFilter].forEach(element => {
+                element.addEventListener('input', applyFilters);
+                element.addEventListener('change', applyFilters);
+            });
+
+            document.getElementById('load-more-btn').addEventListener('click', loadMoreEvents);
+        }
+
+        function applyFilters() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const categoryId = document.getElementById('category-filter').value;
+            const status = document.getElementById('status-filter').value;
+            const sortBy = document.getElementById('sort-filter').value;
+
+            filteredEvents = allEvents.filter(event => {
+                const matchesSearch = !searchTerm ||
+                    event.title.toLowerCase().includes(searchTerm) ||
+                    event.description.toLowerCase().includes(searchTerm) ||
+                    event.venue.toLowerCase().includes(searchTerm);
+
+                const matchesCategory = !categoryId || event.category_id == categoryId;
+                const matchesStatus = !status || event.status === status;
+
+                return matchesSearch && matchesCategory && matchesStatus;
+            });
+
+            // Sort events
+            filteredEvents.sort((a, b) => {
+                switch (sortBy) {
+                    case 'title':
+                        return a.title.localeCompare(b.title);
+                    case 'category':
+                        return (a.category_id || 0) - (b.category_id || 0);
+                    case 'date':
+                    default:
+                        return new Date(a.event_date) - new Date(b.event_date);
+                }
+            });
+
+            currentPage = 0;
+            displayedEvents = [];
+            displayEvents();
+        }
+
+        function displayEvents() {
+            const container = document.getElementById('events-container');
+            const startIndex = currentPage * eventsPerPage;
+            const endIndex = startIndex + eventsPerPage;
+            const eventsToShow = filteredEvents.slice(startIndex, endIndex);
+
+            displayedEvents = displayedEvents.concat(eventsToShow);
+
+            if (currentPage === 0) {
+                container.innerHTML = '';
+            }
+
+            if (eventsToShow.length === 0 && currentPage === 0) {
+                container.innerHTML = '<p style="text-align:center;color:var(--muted);grid-column:1/-1;">No events found</p>';
+                document.getElementById('load-more-btn').style.display = 'none';
+                return;
+            }
+
+            eventsToShow.forEach(event => {
+                const category = crud.getCategoryById(event.category_id);
+                const isRegistered = currentUser ? crud.isUserRegistered(event.event_id, currentUser.id) : false;
+                const isPastDeadline = new Date() > new Date(event.registration_deadline);
+
+                const eventCard = document.createElement('div');
+                eventCard.className = 'event-card';
+                eventCard.onclick = () => window.location.href = `event-detail.html?id=${event.id}`;
+                eventCard.innerHTML = `
+                    <div class="event-img" style="background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-size:3rem;color:white;">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-category" style="color:${category ? category.color : '#6c63ff'}">${category ? category.name : 'Event'}</div>
+                        <div class="event-title">${event.title}</div>
+                        <div class="event-meta">
+                            <span><i class="fas fa-map-marker-alt"></i> ${event.venue}</span>
+                            <span><i class="fas fa-calendar"></i> ${formatDate(event.event_date)}</span>
+                            <span><i class="fas fa-users"></i> ${event.max_participants} max</span>
+                        </div>
+                        <div style="margin-top:8px;display:flex;gap:4px;flex-wrap:wrap;">
+                            <span class="badge badge-${getStatusBadge(event.status)}">${event.status}</span>
+                            ${event.fees > 0 ? `<span class="badge badge-warning">₹${event.fees}</span>` : '<span class="badge badge-success">Free</span>'}
+                            ${isRegistered ? '<span class="badge badge-info">Registered</span>' : ''}
+                            ${isPastDeadline ? '<span class="badge badge-danger">Closed</span>' : ''}
+                        </div>
+                        ${currentUser && !isRegistered && !isPastDeadline ? `
+                            <button onclick="event.stopPropagation(); registerForEvent(${event.id})" class="btn btn-primary btn-sm" style="margin-top:8px;width:100%;">
+                                <i class="fas fa-plus"></i> Register
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+                container.appendChild(eventCard);
+            });
+
+            // Show/hide load more button
+            const loadMoreBtn = document.getElementById('load-more-btn');
+            if (endIndex < filteredEvents.length) {
+                loadMoreBtn.style.display = 'inline-flex';
+            } else {
+                loadMoreBtn.style.display = 'none';
+            }
+        }
+
+        function loadMoreEvents() {
+            currentPage++;
+            displayEvents();
+        }
+
+        function getStatusBadge(status) {
+            switch (status) {
+                case 'active': return 'success';
+                case 'pending': return 'warning';
+                case 'completed': return 'info';
+                case 'cancelled': return 'danger';
+                default: return 'secondary';
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function quickFilter(type) {
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const weekFromNow = new Date(today);
+            weekFromNow.setDate(today.getDate() + 7);
+
+            switch (type) {
+                case 'free':
+                    document.getElementById('search-input').value = '';
+                    document.getElementById('category-filter').value = '';
+                    document.getElementById('status-filter').value = 'active';
+                    filteredEvents = allEvents.filter(event => event.fees === 0 || event.fees === 0.00);
+                    break;
+                case 'paid':
+                    document.getElementById('search-input').value = '';
+                    document.getElementById('category-filter').value = '';
+                    document.getElementById('status-filter').value = 'active';
+                    filteredEvents = allEvents.filter(event => event.fees > 0);
+                    break;
+                case 'today':
+                    document.getElementById('search-input').value = '';
+                    document.getElementById('category-filter').value = '';
+                    document.getElementById('status-filter').value = 'active';
+                    filteredEvents = allEvents.filter(event => {
+                        const eventDate = new Date(event.event_date);
+                        return eventDate >= today && eventDate < new Date(today.getTime() + 24 * 60 * 60 * 1000);
+                    });
+                    break;
+                case 'week':
+                    document.getElementById('search-input').value = '';
+                    document.getElementById('category-filter').value = '';
+                    document.getElementById('status-filter').value = 'active';
+                    filteredEvents = allEvents.filter(event => {
+                        const eventDate = new Date(event.event_date);
+                        return eventDate >= today && eventDate <= weekFromNow;
+                    });
+                    break;
+            }
+
+            currentPage = 0;
+            displayedEvents = [];
+            displayEvents();
+        }
+
+        function registerForEvent(eventId) {
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                crud.registerForEvent(eventId, currentUser.id);
+                alert('Successfully registered for the event!');
+                loadEvents(); // Refresh to show updated status
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function showRegistrationModal() {
+            // This would show a modal for quick registration
+            alert('Registration modal - feature coming soon!');
+        }
+
+        function showMyEvents() {
+            if (currentUser) {
+                window.location.href = auth.getDashboardUrl();
+            }
+        }
+
+        function showFavorites() {
+            alert('Favorites feature - coming soon!');
+        }
+
+        function closeRegistrationModal() {
+            document.getElementById('registrationModal').classList.remove('show');
+        }
+
+        function toggleNotifications() {
+            document.getElementById('notifDropdown').classList.toggle('show');
+        }
+
+        function loadNotifications() {
+            const notifications = auth.getUnreadNotifications();
+            const count = auth.countUnreadNotifications();
+
+            if (count > 0) {
+                document.getElementById('notif-count').textContent = count;
+                document.getElementById('notif-count').style.display = 'flex';
+            }
+
+            const list = document.getElementById('notifications-list');
+            if (notifications.length === 0) {
+                list.innerHTML = '<div class="notif-item" style="color:var(--muted)">No new notifications</div>';
+            } else {
+                list.innerHTML = notifications.map(n => `
+                    <div class="notif-item">
+                        <strong>${n.title}</strong>
+                        <p>${n.message}</p>
+                        <p style="margin-top:4px;">${timeAgo(n.created_at)}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function timeAgo(datetime) {
+            const time = Math.floor((new Date() - new Date(datetime)) / 1000);
+            if (time < 60) return 'Just now';
+            if (time < 3600) return Math.floor(time/60) + ' min ago';
+            if (time < 86400) return Math.floor(time/3600) + ' hrs ago';
+            return Math.floor(time/86400) + ' days ago';
+        }
+
+        function logout() {
+            auth.logout();
+            window.location.href = 'index.html';
+        }
+
+        // Close notifications when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.notif-btn') && !e.target.closest('#notifDropdown')) {
+                document.getElementById('notifDropdown')?.classList.remove('show');
+            }
+        });
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(e) {
+            if (e.target.id === 'registrationModal') {
+                closeRegistrationModal();
+            }
+        });
+    </script>
+</body>
+</html>

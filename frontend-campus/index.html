@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus ESAMP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <a href="index.html" class="navbar-brand">
+            <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
+            <span class="brand-text">Campus<span>ESAMP</span></span>
+        </a>
+
+        <div class="nav-links" id="nav-links">
+            <a href="index.html" class="nav-link active">Home</a>
+            <a href="events.html" class="nav-link">Events</a>
+        </div>
+
+        <div class="nav-right" id="nav-right">
+            <a href="login.html" class="btn btn-outline">Login</a>
+            <a href="register.html" class="btn btn-primary">Register</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section style="min-height:90vh;display:flex;align-items:center;justify-content:center;padding:4rem 2rem;position:relative;overflow:hidden;background:radial-gradient(ellipse at 20% 50%, rgba(108,99,255,0.15) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(255,101,132,0.1) 0%, transparent 60%), var(--dark);">
+        <div style="position:absolute;inset:0;background-image:url('images/event1.jpg');background-size:cover;background-position:center;opacity:0.07;"></div>
+        <div style="text-align:center;max-width:800px;position:relative;z-index:1;">
+            <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(108,99,255,0.1);border:1px solid rgba(108,99,255,0.3);border-radius:30px;padding:6px 18px;margin-bottom:2rem;">
+                <span style="width:8px;height:8px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite;"></span>
+                <span style="font-size:0.85rem;color:var(--accent);font-weight:600;" id="active-events-count">Loading active events...</span>
+            </div>
+            <h1 style="font-family:'Syne',sans-serif;font-size:clamp(2.5rem,6vw,4.5rem);font-weight:800;line-height:1.1;margin-bottom:1.5rem;">
+                Your Campus.<br>
+                <span style="background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Your Events.</span><br>
+                Your Story.
+            </h1>
+            <p style="color:var(--muted);font-size:1.1rem;max-width:550px;margin:0 auto 2.5rem;">Discover, register, and participate in college events. From hackathons to cultural fests — everything in one platform.</p>
+            <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+                <a href="register.html" class="btn btn-primary" style="padding:14px 32px;font-size:1rem;">
+                    <i class="fas fa-rocket"></i> Get Started
+                </a>
+                <a href="events.html" class="btn btn-outline" style="padding:14px 32px;font-size:1rem;">
+                    <i class="fas fa-calendar"></i> Browse Events
+                </a>
+            </div>
+            <div style="display:flex;justify-content:center;gap:3rem;margin-top:3rem;flex-wrap:wrap;">
+                <div id="total-events-stat">
+                    <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--primary);">Loading...</div>
+                    <div style="color:var(--muted);font-size:0.85rem;">Active Events</div>
+                </div>
+                <div id="total-participants-stat">
+                    <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--secondary);">Loading...</div>
+                    <div style="color:var(--muted);font-size:0.85rem;">Participants</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Events Section -->
+    <section style="padding:4rem 2rem;">
+        <div style="max-width:1200px;margin:0 auto;">
+            <div style="text-align:center;margin-bottom:3rem;">
+                <h2 style="font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;margin-bottom:1rem;">Featured Events</h2>
+                <p style="color:var(--muted);font-size:1.1rem;">Don't miss out on these amazing opportunities</p>
+            </div>
+
+            <div class="events-grid" id="featured-events">
+                <!-- Events will be loaded here -->
+            </div>
+
+            <div style="text-align:center;margin-top:3rem;">
+                <a href="events.html" class="btn btn-outline" style="padding:14px 32px;font-size:1rem;">
+                    <i class="fas fa-arrow-right"></i> View All Events
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="background:var(--dark2);border-top:1px solid var(--border);padding:3rem 2rem 2rem;">
+        <div style="max-width:1200px;margin:0 auto;text-align:center;">
+            <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:1rem;">
+                <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
+                <span class="brand-text">Campus<span>ESAMP</span></span>
+            </div>
+            <p style="color:var(--muted);font-size:0.9rem;">© 2026 Campus ESAMP. Built with ❤️ for students.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/database.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/crud.js"></script>
+    <script>
+        // Load page data
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStats();
+            loadFeaturedEvents();
+            updateNavigation();
+        });
+
+        function loadStats() {
+            const activeEvents = crud.getEvents({ status: 'active' });
+            const participants = crud.getUsers({ role: 'participant', is_approved: 1 });
+
+            document.getElementById('active-events-count').textContent = `${activeEvents.length} Active Events This Semester`;
+            document.getElementById('total-events-stat').innerHTML = `
+                <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--primary);">${activeEvents.length}+</div>
+                <div style="color:var(--muted);font-size:0.85rem;">Active Events</div>
+            `;
+            document.getElementById('total-participants-stat').innerHTML = `
+                <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--secondary);">${participants.length}+</div>
+                <div style="color:var(--muted);font-size:0.85rem;">Participants</div>
+            `;
+        }
+
+        function loadFeaturedEvents() {
+            const featuredEvents = crud.getEvents({ status: 'active', is_featured: true }).slice(0, 6);
+            const container = document.getElementById('featured-events');
+
+            if (featuredEvents.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:var(--muted);grid-column:1/-1;">No featured events available</p>';
+                return;
+            }
+
+            container.innerHTML = featuredEvents.map(event => {
+                const category = crud.getCategoryById(event.category_id);
+                return `
+                    <div class="event-card" onclick="window.location.href='event-detail.html?id=${event.id}'">
+                        <div class="event-img" style="background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-size:3rem;color:white;">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="event-body">
+                            <div class="event-category" style="color:${category ? category.color : '#6c63ff'}">${category ? category.name : 'Event'}</div>
+                            <div class="event-title">${event.title}</div>
+                            <div class="event-meta">
+                                <span><i class="fas fa-map-marker-alt"></i> ${event.venue}</span>
+                                <span><i class="fas fa-calendar"></i> ${formatDate(event.event_date)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function updateNavigation() {
+            if (auth.isLoggedIn()) {
+                const user = auth.getCurrentUser();
+                document.getElementById('nav-links').innerHTML = `
+                    <a href="events.html" class="nav-link">Browse Events</a>
+                    <a href="${auth.getDashboardUrl()}" class="nav-link">My Dashboard</a>
+                `;
+                document.getElementById('nav-right').innerHTML = `
+                    <div style="position:relative;">
+                        <button class="notif-btn" onclick="toggleNotifications()">
+                            <i class="fas fa-bell"></i>
+                            <span class="notif-badge" id="notif-count" style="display:none;"></span>
+                        </button>
+                        <div class="notif-dropdown" id="notifDropdown">
+                            <div class="notif-header">Notifications</div>
+                            <div id="notifications-list">
+                                <div class="notif-item" style="color:var(--muted)">Loading...</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div class="avatar">${user.full_name.charAt(0).toUpperCase()}</div>
+                        <div>
+                            <div style="font-size:0.85rem;font-weight:600;">${user.full_name}</div>
+                            <div style="font-size:0.75rem;color:var(--accent);text-transform:capitalize;">${user.role}</div>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="btn btn-outline btn-sm"><i class="fas fa-sign-out-alt"></i></button>
+                `;
+                loadNotifications();
+            }
+        }
+
+        function toggleNotifications() {
+            document.getElementById('notifDropdown').classList.toggle('show');
+        }
+
+        function loadNotifications() {
+            const notifications = auth.getUnreadNotifications();
+            const count = auth.countUnreadNotifications();
+
+            if (count > 0) {
+                document.getElementById('notif-count').textContent = count;
+                document.getElementById('notif-count').style.display = 'flex';
+            }
+
+            const list = document.getElementById('notifications-list');
+            if (notifications.length === 0) {
+                list.innerHTML = '<div class="notif-item" style="color:var(--muted)">No new notifications</div>';
+            } else {
+                list.innerHTML = notifications.map(n => `
+                    <div class="notif-item">
+                        <strong>${n.title}</strong>
+                        <p>${n.message}</p>
+                        <p style="margin-top:4px;">${timeAgo(n.created_at)}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function timeAgo(datetime) {
+            const time = Math.floor((new Date() - new Date(datetime)) / 1000);
+            if (time < 60) return 'Just now';
+            if (time < 3600) return Math.floor(time/60) + ' min ago';
+            if (time < 86400) return Math.floor(time/3600) + ' hrs ago';
+            return Math.floor(time/86400) + ' days ago';
+        }
+
+        function logout() {
+            auth.logout();
+            window.location.href = 'index.html';
+        }
+
+        // Close notifications when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.notif-btn') && !e.target.closest('#notifDropdown')) {
+                document.getElementById('notifDropdown')?.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
