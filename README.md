@@ -1,4 +1,4 @@
-# 🎓 Campus ESAMP (Campus ESAMP)
+# 🎓 CESAMP 
 
 ## Quick Setup Guide
 
